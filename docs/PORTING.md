@@ -1,0 +1,116 @@
+# Porting and verification
+
+## Provenance and scope (2026-10-27)
+
+- Original: https://github.com/Minervis-GmbH/BigBlueButton-Ilias-Plugin (`upstream`).
+- Fork: ssh://git@codeberg.org/janbrodda/ILIAS-BigBlueButton.git (`origin`).
+- Full, non-shallow history and all eight upstream tags fetched, without rewriting commits.
+- ILIAS 10 baseline: upstream `release_10`, `7ab8469763baa9d5b23570805d360512f0ce36c4` (2026-09-24).
+  Newest dedicated upstream 10 branch; master is not the installation target.
+- ILIAS 9 source: unmodified tag `release_9`, `b2053fe5837796a9b96e91cfeac569251b537d5d`, plugin 3.0.
+- Plugin ID `xbbb`, tables, object IDs, meeting-ID formula and DB steps 1–10 retained.
+- License.txt, copyright notices and vendored dependency licenses retained.
+  No dependency updates; no H5P dependency exists in this plugin.
+
+## Reference core versus actual runtime
+
+`C:\dev\projects\ILIAS` was read only; neither branch nor worktree was changed.
+Reference branch heads: 10 = `2d8c4ed0319cbd4c8cdf08df9ca879c74962a3ec` (10.3),
+11 = `85b3c366fb96246b267a5dffbad25e93d8afa0b3` (11.0 beta1),
+9 = `f31924396ddf620f05233aad2f72487d970e7e58`.
+Those are **not** the runtime versions. Tests use released srsolutions images,
+pinned by digest in `dev/images.json`; version constants and PHP versions are
+reported by the tests. Image digests, rather than an assumed Git commit for
+the image contents, identify the runtime sources.
+
+## ILIAS 10 changes (plugin 3.1.1)
+
+- `ilObject2::cloneObject()` invokes `doCloneObject(ilObject2, int, ?int)`,
+  not upstream's `doClone()`. Implement the actual hook, fix the misspelled
+  session-limit setter and preserve duration, dial number and presentation URL.
+  Failed regression on upstream: clone duration reset to zero.
+- Initialize the typed session-limit message; cloning an unconfigured object
+  previously passed null into a string setter.
+- Cast optional numeric form inputs to integers. Real-browser save of blank
+  duration/participant fields failed upstream; now persists zero.
+- Preserve false in `getPublish()` rather than always returning true.
+- Guest bootstrap locates the ILIAS root from the installed file location,
+  not request SCRIPT_FILENAME or the current working directory.
+- Guest form keeps the actual request scheme instead of forcing HTTPS.
+  Attribute values and meeting title are escaped; nullable password comparison
+  avoids `trim(null)`; absent reference parameters and non-BBB objects fail 404.
+- Guest language starts from ILIAS's installed language instead of always German.
+- Terms value zero no longer counts as acceptance; rejected session limits or
+  failed guest login no longer lead to a join redirect.
+- Compatibility metadata intentionally targets 10 only. Versions 8/9 have not
+  been tested with the port; upstream version 3.0 remains the upgrade source.
+
+## Completed ILIAS 10 tests
+
+- ILIAS 10.12 (2026-10-06), PHP **8.2.35 and 8.3.36**, independent fresh DBs.
+- Composer classmap build, CLI artifact build, plugin install/activation/update;
+  all ten plugin classes load against real core classes.
+- Synthetic object create/read/update, online flag, Unicode, stable meeting ID,
+  clone and persisted settings; false publish flag.
+- Signed synthetic BBB API: version, create, running, participant/moderator URL,
+  end, empty recordings list. Apache guest GET/POST, scheme, escaping, consent,
+  redirect and rejection of another object type tested on both PHP versions.
+- Actual browser: login, content page, properties, save with empty numeric inputs;
+  SQL confirmed Unicode welcome and zero numeric values persisted.
+- Real BBB supplied by operator: API reachable, unique synthetic meeting created
+  with recording disabled and 5-minute duration, info read, both join roles
+  accepted by the real API, then meeting ended. No existing meetings or recordings
+  changed. No credentials or signed join tokens committed.
+
+## Upgrade 9 → 10 and rollback
+
+- Dedicated source ILIAS **9.24 / PHP 8.2.35**, original upstream plugin 3.0.
+  Two fixtures: online/offline, Unicode, duration 37, participant cap 13, sequence 4,
+  dial number, presentation URL, guest/download flags and global limits.
+- App stopped before transactional full DB dump and read-only tar archives of
+  public data, private data and original plugin code. SHA-256 archives/manifests
+  retained locally under ignored `dev/runtime/backups/ilias-bbb-9-source-20261027-140034`.
+- Restored to new volumes/DB, moved public files/plugin to ILIAS 10 locations by
+  mounting their copied volumes there, installed port code, rebuilt and ran
+  core then plugin update; **never uninstalled**.
+- Verified in a fresh replay `ilias-bbb-9to10-verified` **before edit tests**:
+  exact ordered logical contents of both plugin tables, public/private source
+  content-file SHA-256, both fixtures readable and subsequently editable.
+- Separate rollback `ilias-bbb-9-restore`: original 9 image and plugin, both
+  logical tables identical; all original plugin files and content files verified
+  by SHA-256; both original fixtures readable.
+- Checks exclude client.ini.php (environment-specific) and ilias.log (runtime).
+  Complete archives still contain them. Root key_rotation.php changes when setup
+  rotates keys; delivery_method.php gains the core's external-data-directory
+  setting on 10. These two generated configs were inspected and are separately
+  excluded from post-setup file equality, not mistaken for content loss.
+- Early lab runs exposed wrong 9 CLI flags/autoload path and Windows CRLF in
+  generated manifests. Scripts corrected. The first upgrade replay was used for
+  exploratory writes; a new replay performed integrity verification first.
+
+## Limits and release conditions
+
+- No production approval: synthetic small data sets, no load/security audit,
+  no real learner migration and no full multi-user permission matrix.
+- Real API acceptance is **not** an audiovisual browser conference test.
+  Webcam/audio, real recording creation/playback/download, presentation fetch
+  and optional Minervis video-export addon remain operator acceptance tests.
+  Real recording publication/deletion was deliberately not exercised.
+- Upstream has no functional XML export/import (`getXmlRepresentation()` returns
+  empty; importer does nothing; supports_export disabled). This port preserves
+  that limitation, does not advertise export/import or invent learner results.
+  Recordings are stored on BBB, not in ILIAS file volumes, and require their own
+  server-side backup. This lab does not back up the operator's BBB server.
+- Existing H5P projects were not modified. No backups or named volumes deleted.
+
+## Installation / upgrade
+
+Back up the complete ILIAS DB, public/private data, configuration and old plugin
+code consistently, and verify restore before upgrading. Do not uninstall xbbb.
+Place `release_10` in
+`public/Customizing/global/plugins/Services/Repository/RepositoryObject/BigBlueButton`.
+From the ILIAS root run the normal supported Composer classmap/artifact build,
+then core setup update and `php cli/setup.php update -y --legacy-plugin BigBlueButton`.
+For a fresh plugin install use `install --legacy-plugin BigBlueButton` or the
+plugin administration screen. Configure the BBB URL/salt in plugin administration.
+Keep secrets out of Git. Never use lab passwords or the lab compose file in production.

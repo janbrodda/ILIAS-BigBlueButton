@@ -1,0 +1,45 @@
+name: ilias-bbb-10
+services:
+  mysql:
+    image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
+    command: ["--character-set-server=utf8", "--collation-server=utf8_general_ci"]
+    environment:
+      MARIADB_DATABASE: ilias
+      MARIADB_USER: ilias
+      MARIADB_PASSWORD: local-bbb-db-only
+      MARIADB_ROOT_PASSWORD: local-bbb-root-only
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  ilias:
+    image: ${BBB_IMAGE:-srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${BBB_PORT:-8130}:80"
+    environment:
+      ILIAS_AUTO_SETUP: ${BBB_AUTO_SETUP:-1}
+      ILIAS_INSTALL_ARGUMENTS: ${BBB_INSTALL_ARGUMENTS:---no-legacy-plugins}
+      ILIAS_AUTO_UPDATE: "0"
+      ILIAS_DB_HOST: mysql
+      ILIAS_DB_USER: ilias
+      ILIAS_DB_PASSWORD: local-bbb-db-only
+      ILIAS_DB_NAME: ilias
+      ILIAS_CLIENT_NAME: bbbdev
+      ILIAS_HTTP_PATH: http://localhost:${BBB_PORT:-8130}
+      ILIAS_ROOT_PASSWORD: local-bbb-admin-only
+      ILIAS_MEMORY_LIMIT: 512M
+    volumes:
+      - webdata:${BBB_DATA_PATH:-/var/www/html/public/data}
+      - iliasdata:/var/iliasdata/ilias
+      - plugin:${BBB_PLUGIN_PATH:-/var/www/html/public/Customizing/global/plugins/Services/Repository/RepositoryObject/BigBlueButton}
+volumes:
+  database:
+  webdata:
+  iliasdata:
+  plugin:

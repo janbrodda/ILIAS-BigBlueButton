@@ -1,0 +1,7 @@
+{
+  "9-php8.2": "srsolutions/ilias:9-php8.2-apache@sha256:fe76c2c984957c75396063b334c20cf09dc387823a261e32bff8e95661c23cd8",
+  "10-php8.2": "srsolutions/ilias:10-php8.2-apache@sha256:d1fb07366ce38f3bb651686792a060e43d8f2690ac757cc1e213ca719467251a",
+  "10-php8.3": "srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96",
+  "11-php8.3": "srsolutions/ilias:11-php8.3-apache@sha256:6275876e410278ea123d5c7fc91ea431bfdb96717494bc39204df953ac35ce0c",
+  "11-php8.4": "srsolutions/ilias:11-php8.4-apache@sha256:6217f7933210ce6b2c581974292e7c0c78de6ccb2c53ef3d4d655c46816def9d"
+}

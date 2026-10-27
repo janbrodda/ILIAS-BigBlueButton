@@ -262,8 +262,8 @@ class ilObjBigBlueButtonGUI extends ilObjectPluginGUI
             $this->object->setDescription($this->form->getInput("desc"));
             $this->object->setWelcomeText($this->form->getInput("welcometext"));
             $this->object->setOnline($this->form->getInput("online"));
-            $this->object->setMeetingDuration($this->form->getInput("duration"));
-            $this->object->setMaxParticipants($this->form->getInput("maxparticipants"));
+            $this->object->setMeetingDuration((int) $this->form->getInput("duration"));
+            $this->object->setMaxParticipants((int) $this->form->getInput("maxparticipants"));
             $this->object->setPresentationUrl($this->form->getInput("presentationurl"));
             $this->object->setDialNumber($this->form->getInput("dialnumber"));
             $this->object->setGuestLinkAllowed(($this->form->getInput("guestchoose")));

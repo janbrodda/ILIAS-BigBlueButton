@@ -90,7 +90,7 @@ class ilObjBigBlueButton extends ilObjectPlugin
     /**
      * @var
      */
-    private $max_concurrent_sessions_msg;
+    private string $max_concurrent_sessions_msg = '';
     private bool $online = false;
     private string $svrPublicUrl = '';
     private string $svrSalt = '';
@@ -246,7 +246,7 @@ class ilObjBigBlueButton extends ilObjectPlugin
     /**
     * Do Cloning
     */
-    public function doClone($a_target_id, $a_copy_id, $new_obj): void
+    protected function doCloneObject(ilObject2 $new_obj, int $a_target_id, ?int $a_copy_id = null): void
     {
         $new_obj->setOnline($this->getOnline());
         $new_obj->setSvrPublicURL($this->getSvrPublicURL());
@@ -256,12 +256,15 @@ class ilObjBigBlueButton extends ilObjectPlugin
         $new_obj->setWelcomeText($this->getWelcomeText());
         $new_obj->setMaxParticipants($this->getMaxParticipants());
         $new_obj->setSequence($this->getSequence());
+        $new_obj->setMeetingDuration($this->getMeetingDuration());
+        $new_obj->setDialNumber($this->getDialNumber());
+        $new_obj->setPresentationUrl($this->getPresentationUrl());
         $new_obj->setGuestLinkAllowed($this->isGuestLinkAllowed());
         $new_obj->setPublish($this->getPublish());
         $new_obj->setDownloadAllowed($this->isDownloadAllowed());
         $new_obj->enableMaxConcurrentSession($this->isMaxConcurrentSessionEnabled());
         $new_obj->enableUserLimit($this->isUserLimitEnabled());
-        $new_obj->setMaxConcurrentSession($this->getMaxConcurrentSessions());
+        $new_obj->setMaxConcurrentSessions($this->getMaxConcurrentSessions());
         $new_obj->setMaxConcurrentSessionsMsg($this->getMaxConcurrentSessionsMsg());
 
         $new_obj->update();
@@ -590,7 +593,7 @@ class ilObjBigBlueButton extends ilObjectPlugin
      */
     public function getPublish(): bool
     {
-        return $this->publish ? $this->publish : true;
+        return (bool) $this->publish;
     }
 
     /**

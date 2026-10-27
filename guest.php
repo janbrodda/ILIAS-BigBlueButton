@@ -1,6 +1,4 @@
 <?php
-// enable display errors only on dev systems
-ini_set('display_errors', 1);
 
 
 
@@ -15,10 +13,7 @@ use ILIAS\DI\Container;
 //require_once dirname(__DIR__, 6) . "/components/ILIAS/DI/src/Container.php";
 
 // Go up 6 levels: from guest.php to ILIAS root
-$directory = strstr($_SERVER['SCRIPT_FILENAME'], '/public/Customizing', true);
-if (empty($directory)) {
-    $directory = getcwd();
-}
+$directory = dirname(__DIR__, 8);
 chdir($directory);
 
 
@@ -169,6 +164,8 @@ class GuestLink
 
     private function setFormElements() {
         $input = function($name, $value, $type = 'text', $title = '', $class="", $addAttr = "") {
+            $value = htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $title = htmlspecialchars($title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             return '<input type="' . $type . '" name="' . $name . '" value="' . $value . '" title="' . $title . '" placeholder="' . $title . '" class="' . $class . '"' . $addAttr . ' />';
         };
         $this->formField = [
@@ -193,9 +190,9 @@ class GuestLink
         $tpl->loadTemplatefile(__DIR__ . '/templates/tpl.guest.html', true, true);
         $this->htmlTpl = $tpl;
 
-        $this->htmlTpl->setVariable('USER_LANG', $this->isoLangCode[$this->userLang]);
+        $this->htmlTpl->setVariable('USER_LANG', $this->isoLangCode[$this->userLang] ?? $this->userLang);
         $this->htmlTpl->setVariable('HTTP_BASE', $http_base);
-        $this->htmlTpl->setVariable('MEETING_TITLE', $this->getMeetingTitle());// . ' - ' . $this->getLangVar('big_blue_button'));
+        $this->htmlTpl->setVariable('MEETING_TITLE', htmlspecialchars($this->getMeetingTitle(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
         $this->htmlTpl->setVariable('INFO_TOP_MODERATED_M', $this->txt('top_moderated_m'));
         $this->htmlTpl->setVariable('ERR_STATE_INPUT_FIELD', (int)$this->errState['displayname']);
         $this->htmlTpl->setVariable('ERR_MSG_INPUT_FIELD', !$this->errState['displayname'] ? '' : $this->txt('err_msg_displayname'));
@@ -206,7 +203,7 @@ class GuestLink
         $this->htmlTpl->setVariable('TXT_ACCEPT_TERMSOFUSE', $this->txt('terms_of_use') );
         $this->htmlTpl->setVariable('ERR_STATE_MODERATOR', (int)$this->errState['moderator']);
         $this->htmlTpl->setVariable('ERR_MSG_MODERATOR', !$this->errState['moderator'] ? '' : $this->txt('wait_join_meeting'));
-        $this->htmlTpl->setVariable('FORM_ACTION', filter_var('https://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'], FILTER_SANITIZE_URL));
+        $this->htmlTpl->setVariable('FORM_ACTION', htmlspecialchars((string) $this->dic->http()->request()->getUri(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
         $this->htmlTpl->setVariable('INFO_BOTTOM', $this->txt('join_info'));
         $this->htmlTpl->setVariable('INFO_REQUIREMENTS', $this->txt('tech_requirements_info'));
 
@@ -238,7 +235,7 @@ class GuestLink
     }
 
     private function checkPw( ?string $phrase = null ) {
-        return trim($phrase) === trim($this->pluginObject->getAccessToken());
+        return trim($phrase ?? '') === trim($this->pluginObject->getAccessToken());
     }
 
     private function setGuestLoginState(): void
@@ -305,12 +302,13 @@ class GuestLink
 
     private function setUserLangBySvrParam(): void
     {
+        $this->userLang = $this->dic->language()->getLangKey();
         if( isset($this->dic->http()->request()->getServerParams()['HTTP_ACCEPT_LANGUAGE']) && strlen($this->dic->http()->request()->getServerParams()['HTTP_ACCEPT_LANGUAGE']) >= 2 ) {
             $lang = substr($this->dic->http()->request()->getServerParams()['HTTP_ACCEPT_LANGUAGE'], 0, 2);
             if (in_array($lang, ilLanguage::_getInstalledLanguages())) {
                 $this->userLang = $lang;
             }else {
-                $this->userLang = ilSession::get("lang");
+                $this->userLang = $this->dic->language()->getLangKey();
             }
         }
     }
@@ -330,7 +328,11 @@ class GuestLink
         }
         if ($this->dic->http()->wrapper()->post()->has('terms_of_use')) {
             $this->userAccept['termsOfUse'] = (bool) $this->dic->http()->wrapper()->post()->retrieve('terms_of_use', $this->dic->refinery()->kindlyTo()->int());
-            $score += 4;
+            if ($this->userAccept['termsOfUse']) {
+                $score += 4;
+            } else {
+                $this->errState['termsOfUse'] = true;
+            }
         } else {
             $this->errState['termsOfUse'] = true;
         }
@@ -368,12 +370,23 @@ class GuestLink
 
         global $DIC;
         $this->dic = $DIC;
+        if (!$this->dic->http()->wrapper()->query()->has('client_id') || !$this->dic->http()->wrapper()->query()->has('ref_id')) {
+            $this->httpExit(404);
+        }
         $this->client = $this->dic->http()->wrapper()->query()->retrieve('client_id', $this->dic->refinery()->kindlyTo()->string());
         $this->refId = $this->dic->http()->wrapper()->query()->retrieve('ref_id', $this->dic->refinery()->kindlyTo()->int());
+        if ($this->refId < 1) {
+            $this->httpExit(404);
+        }
 
         try {
-            $this->pluginObject = $this->pluginConfig = ilObjectFactory::getInstanceByRefId($this->refId);
+            $object = ilObjectFactory::getInstanceByRefId($this->refId);
+            if (!$object instanceof ilObjBigBlueButton) {
+                $this->httpExit(404);
+            }
+            $this->pluginObject = $this->pluginConfig = $object;
         } catch (ilDatabaseException $e) {
+            $this->httpExit(404);
         } catch (ilObjectNotFoundException $e) {
             $this->httpExit(404);
         }
@@ -394,7 +407,7 @@ class GuestLink
                     $this->errState['userLimit'] = true;
                 }
             }
-            if( !$this->errState['displayname'] ) {
+            if( !$this->errState['displayname'] && !$this->errState['userLimit'] && $this->isUserLoggedIn() ) {
                 $this->bbb = new ilBBB($this->pluginConfig->getSvrSalt(), $this->pluginConfig->getSvrPublicUrl());
                 $this->attendeePwd = $this->pluginObject->getAttendeePwd();
                 $this->setMeetingId();

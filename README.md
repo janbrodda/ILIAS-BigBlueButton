@@ -1,5 +1,11 @@
 Forked from https://sourceforge.net/projects/bigbluebuttonil/
 
+This fork preserves the history and license of
+https://github.com/Minervis-GmbH/BigBlueButton-Ilias-Plugin.
+For ILIAS 10 use **release_10**, not the upstream default branch.
+See [porting and test results](docs/PORTING.md) and the
+[isolated test lab](dev/README.md). Synthetic tests are not production approval.
+
 # About
 
 This is a [ILIAS](https://www.ilias.de) Plugin which allows the creation of [BigBlueButton](https://bigbluebutton.org) Virtual Classrooms inside of ILIAS.
@@ -30,7 +36,7 @@ On your ILIAS Server:
 
 - `mkdir -p public/Customizing/global/plugins/Services/Repository/RepositoryObject`
 - `cd public/Customizing/global/plugins/Services/Repository/RepositoryObject`
-- `git clone https://github.com/Minervis-GmbH/BigBlueButton-Ilias-Plugin.git BigBlueButton/`
+- `git clone --branch release_10 https://codeberg.org/janbrodda/ILIAS-BigBlueButton.git BigBlueButton/`
 - log in to ILIAS as `administrator` and go to the administration page
 - go to `Administration>Extending ILIAS>Plugins`
 - look for BigBlueButton from the list of plugins and click a drop down button
