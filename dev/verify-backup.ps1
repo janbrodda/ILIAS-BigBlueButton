@@ -2,6 +2,7 @@ param([Parameter(Mandatory)][string]$Backup, [Parameter(Mandatory)][string]$Proj
 $ErrorActionPreference = 'Stop'
 if (!$Project.StartsWith('ilias-bbb-')) { throw 'Isolated labs only' }
 function Run {
+    $ErrorActionPreference = 'Continue'
     & docker @args
     if ($LASTEXITCODE -ne 0) { throw "Verification failed: $args" }
 }
@@ -22,8 +23,8 @@ foreach ($volume in $volumes) {
     $manifest = "$out/$volume.sha256"
     $lines = Get-Content "$Backup/$volume.sha256"
     if ($volume -eq 'webdata') {
-        $lines = $lines | Where-Object { $_ -notmatch '  \./(key_rotation|delivery_method)\.php$' }
-        Write-Output 'NOTE: generated root key_rotation.php/delivery_method.php excluded after setup; original copies remain backed up'
+        $lines = $lines | Where-Object { $_ -notmatch '  \./(key_rotation|delivery_method|base_dir|http_path)\.php$' }
+        Write-Output 'NOTE: generated root key_rotation/delivery_method/base_dir/http_path configs excluded after setup; original copies remain backed up'
     }
     [IO.File]::WriteAllText($manifest, (($lines -join "`n") + "`n"), (New-Object Text.UTF8Encoding $false))
     Run create --name $helper --mount "type=volume,src=${Project}_$volume,dst=/source,readonly" --entrypoint sh alpine:3.22@sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f -c 'cd /source; sha256sum -s -c /files.sha256'

@@ -2,7 +2,8 @@ Forked from https://sourceforge.net/projects/bigbluebuttonil/
 
 This fork preserves the history and license of
 https://github.com/Minervis-GmbH/BigBlueButton-Ilias-Plugin.
-For ILIAS 10 use **release_10**, not the upstream default branch.
+For ILIAS 10 use **release_10**; for ILIAS 11 use **release_11**.
+Neither port is the historical upstream default branch.
 See [porting and test results](docs/PORTING.md) and the
 [isolated test lab](dev/README.md). Synthetic tests are not production approval.
 
@@ -28,7 +29,7 @@ It is assumed you already have a ILIAS Intallation [up and running](https://docu
 
 # Installation
 
-### ILIAS  10.x
+### ILIAS 11.x (use release_10 for ILIAS 10.x)
 
 On your ILIAS Server:
 
@@ -36,7 +37,7 @@ On your ILIAS Server:
 
 - `mkdir -p public/Customizing/global/plugins/Services/Repository/RepositoryObject`
 - `cd public/Customizing/global/plugins/Services/Repository/RepositoryObject`
-- `git clone --branch release_10 https://codeberg.org/janbrodda/ILIAS-BigBlueButton.git BigBlueButton/`
+- `git clone --branch release_11 https://codeberg.org/janbrodda/ILIAS-BigBlueButton.git BigBlueButton/`
 - log in to ILIAS as `administrator` and go to the administration page
 - go to `Administration>Extending ILIAS>Plugins`
 - look for BigBlueButton from the list of plugins and click a drop down button

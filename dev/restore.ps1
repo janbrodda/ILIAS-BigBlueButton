@@ -8,6 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (!$Project.StartsWith('ilias-bbb-')) { throw 'Isolated projects only' }
 function Run {
+    $ErrorActionPreference = 'Continue'
     & docker @args
     if ($LASTEXITCODE -ne 0) { throw "Restore command failed: $args" }
 }

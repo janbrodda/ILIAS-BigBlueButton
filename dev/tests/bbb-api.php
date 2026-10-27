@@ -25,7 +25,9 @@ switch ($endpoint) {
         $xml = isset($state[$id]) ? $xml . '<recording>true</recording>' : '<returncode>FAILED</returncode><messageKey>notFound</messageKey><message>No meeting</message>';
         break;
     case 'end': unset($state[$id]); break;
-    case 'getRecordings': $xml .= '<recordings></recordings>'; break;
+    case 'getRecordings':
+        $xml .= '<recordings><recording><recordID>synthetic-recording</recordID><meetingID>' . htmlspecialchars($id, ENT_XML1) . '</meetingID><name>Synthetic recording</name><published>true</published><state>published</state><startTime>1700000000000</startTime><endTime>1700000120000</endTime><metadata></metadata><playback><format><type>presentation</type><url>https://example.invalid/playback/presentation/2.3/synthetic-recording</url><length>2</length></format></playback></recording></recordings>';
+        break;
     case 'deleteRecordings': $xml .= '<deleted>true</deleted>'; break;
     case 'publishRecordings': $xml .= '<published>true</published>'; break;
     default: http_response_code(404); $xml = '<returncode>FAILED</returncode>'; break;

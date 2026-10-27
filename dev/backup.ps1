@@ -4,6 +4,7 @@ if (!$Project.StartsWith('ilias-bbb-')) { throw 'Isolated projects only' }
 $destination = Join-Path $PSScriptRoot ('runtime/backups/' + $Project + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory $destination | Out-Null
 function Run {
+    $ErrorActionPreference = 'Continue'
     & docker @args
     if ($LASTEXITCODE -ne 0) { throw "Backup command failed: $args" }
 }

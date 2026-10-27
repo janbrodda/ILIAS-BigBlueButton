@@ -1,8 +1,8 @@
 param(
-    [string]$Project = 'ilias-bbb-10',
-    [string]$Image = 'srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96',
-    [int]$Port = 8130,
-    [ValidateSet(9,10,11)][int]$Major = 10,
+    [string]$Project = 'ilias-bbb-11',
+    [string]$Image = 'srsolutions/ilias:11-php8.4-apache@sha256:6217f7933210ce6b2c581974292e7c0c78de6ccb2c53ef3d4d655c46816def9d',
+    [int]$Port = 8131,
+    [ValidateSet(9,10,11)][int]$Major = 11,
     [string]$SourceRef = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -14,6 +14,7 @@ $env:BBB_DATA_PATH = if ($Major -eq 9) { '/var/www/html/data' } else { '/var/www
 $env:BBB_PLUGIN_PATH = '/var/www/html/' + $(if ($Major -eq 9) { '' } else { 'public/' }) + 'Customizing/global/plugins/Services/Repository/RepositoryObject/BigBlueButton'
 $compose = Join-Path $PSScriptRoot 'compose.yaml'
 function Invoke-Compose {
+    $ErrorActionPreference = 'Continue'
     & docker compose -p $Project -f $compose @args
     if ($LASTEXITCODE -ne 0) { throw "Compose failed: $args" }
 }

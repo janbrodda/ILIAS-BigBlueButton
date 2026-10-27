@@ -1,4 +1,4 @@
-name: ilias-bbb-10
+name: ilias-bbb-11
 services:
   mysql:
     image: mariadb:10.11@sha256:d769e37960821dfdcf096954f6e7ac89f747e116c1bba98e48edd265dfc7deae
@@ -16,12 +16,12 @@ services:
       timeout: 5s
       retries: 30
   ilias:
-    image: ${BBB_IMAGE:-srsolutions/ilias:10-php8.3-apache@sha256:7614967f38970db4bc3fb89847b924c2b12951199c584c821e0000e2c171bf96}
+    image: ${BBB_IMAGE:-srsolutions/ilias:11-php8.4-apache@sha256:6217f7933210ce6b2c581974292e7c0c78de6ccb2c53ef3d4d655c46816def9d}
     depends_on:
       mysql:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${BBB_PORT:-8130}:80"
+      - "127.0.0.1:${BBB_PORT:-8131}:80"
     environment:
       ILIAS_AUTO_SETUP: ${BBB_AUTO_SETUP:-1}
       ILIAS_INSTALL_ARGUMENTS: ${BBB_INSTALL_ARGUMENTS:---no-legacy-plugins}
@@ -31,7 +31,7 @@ services:
       ILIAS_DB_PASSWORD: local-bbb-db-only
       ILIAS_DB_NAME: ilias
       ILIAS_CLIENT_NAME: bbbdev
-      ILIAS_HTTP_PATH: http://localhost:${BBB_PORT:-8130}
+      ILIAS_HTTP_PATH: http://localhost:${BBB_PORT:-8131}
       ILIAS_ROOT_PASSWORD: local-bbb-admin-only
       ILIAS_MEMORY_LIMIT: 512M
     volumes:

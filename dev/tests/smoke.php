@@ -100,5 +100,8 @@ if (in_array('--web', $argv, true)) {
 $protocol->endMeeting($read);
 check(!$protocol->isMeetingRunning($read), 'End meeting');
 check((string) $protocol->getRecordingsRaw()->returncode === 'SUCCESS', 'List recordings');
+check(count($protocol->getRecordingsRaw()->recordings->recording) === 1, 'Synthetic recording retained');
+check($protocol->publishRecordings($read, 'synthetic-recording', false)->success(), 'Synthetic recording unpublish');
+check($protocol->deleteRecording($read, 'synthetic-recording')->success(), 'Synthetic recording delete endpoint');
 echo 'TEST_OBJECT_REF=' . $read->getRefId() . "\n";
 echo 'ILIAS=' . ILIAS_VERSION . ';PHP=' . PHP_VERSION . "\n";

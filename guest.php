@@ -6,23 +6,6 @@
 use BigBlueButton\Enum\Role;
 use ILIAS\DI\Container;
 
-// Load Composer Autoload First
-
-
-// Now Load ILIAS Container
-//require_once dirname(__DIR__, 6) . "/components/ILIAS/DI/src/Container.php";
-
-// Go up 6 levels: from guest.php to ILIAS root
-$directory = dirname(__DIR__, 8);
-chdir($directory);
-
-
-require_once("./vendor/composer/vendor/autoload.php");
-require_once('./components/ILIAS/Context/classes/class.ilContext.php');
-require_once('./components/ILIAS/Init/classes/class.ilInitialisation.php');
-require_once('./components/ILIAS/Language/classes/class.ilLanguage.php');
-
-
 /**
  * JoinWithGuestLink initialization ilias class
  * @author  Jephte Abijuru <jephte.abijuru@minervis.com>
@@ -366,7 +349,8 @@ class GuestLink
     {
 
         ilContext::init(ilContext::CONTEXT_WEBDAV);
-        ilInitialisation::initILIAS();
+        require_once './artifacts/bootstrap_default.php';
+        entry_point('ILIAS Legacy Initialisation Adapter');
 
         global $DIC;
         $this->dic = $DIC;
@@ -439,4 +423,13 @@ class GuestLink
 
 }
 
-echo GuestLink::init();
+// ILIAS 11 discovers classes through the Composer classmap during CLI builds.
+// Autoloading GuestLink must only define the class, never bootstrap a web request.
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
+    chdir(dirname(__DIR__, 8));
+    require_once './vendor/composer/vendor/autoload.php';
+    require_once './components/ILIAS/Context/classes/class.ilContext.php';
+    require_once './components/ILIAS/Init/classes/class.ilInitialisation.php';
+    require_once './components/ILIAS/Language/classes/class.ilLanguage.php';
+    echo GuestLink::init();
+}

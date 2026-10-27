@@ -1,8 +1,9 @@
-param([string]$Project = 'ilias-bbb-10', [ValidateSet(9,10,11)][int]$Major = 10)
+param([string]$Project = 'ilias-bbb-11', [ValidateSet(9,10,11)][int]$Major = 11)
 $ErrorActionPreference = 'Stop'
 if (!$Project.StartsWith('ilias-bbb-')) { throw 'Isolated projects only' }
 $container = "$Project-ilias-1"
 function Invoke-Lab {
+    $ErrorActionPreference = 'Continue' # Native stderr may contain non-fatal core notices.
     & docker exec @args
     if ($LASTEXITCODE -ne 0) { throw "Lab command failed: $args" }
 }
