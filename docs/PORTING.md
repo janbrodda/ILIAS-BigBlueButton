@@ -3,7 +3,7 @@
 ## Provenance and scope (2026-10-27)
 
 - Original: https://github.com/Minervis-GmbH/BigBlueButton-Ilias-Plugin (`upstream`).
-- Fork: ssh://git@codeberg.org/janbrodda/ILIAS-BigBlueButton.git (`origin`).
+- Fork: git@github.com:janbrodda/ILIAS-BigBlueButton.git (`origin`, public: https://github.com/janbrodda/ILIAS-BigBlueButton).
 - Full, non-shallow history and all eight upstream tags fetched, without rewriting commits.
 - ILIAS 10 baseline: upstream `release_10`, `7ab8469763baa9d5b23570805d360512f0ce36c4` (2026-09-24).
   Newest dedicated upstream 10 branch; master is not the installation target.
