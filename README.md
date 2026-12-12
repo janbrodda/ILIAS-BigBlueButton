@@ -36,7 +36,7 @@ On your ILIAS Server:
 
 - `mkdir -p public/Customizing/global/plugins/Services/Repository/RepositoryObject`
 - `cd public/Customizing/global/plugins/Services/Repository/RepositoryObject`
-- `git clone --branch release_10 https://codeberg.org/janbrodda/ILIAS-BigBlueButton.git BigBlueButton/`
+- `git clone --branch release_10 https://github.com/janbrodda/ILIAS-BigBlueButton.git BigBlueButton/`
 - log in to ILIAS as `administrator` and go to the administration page
 - go to `Administration>Extending ILIAS>Plugins`
 - look for BigBlueButton from the list of plugins and click a drop down button
